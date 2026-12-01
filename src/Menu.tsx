@@ -13,6 +13,7 @@ import {
 	Separator as AriaSeparator
 } from 'react-aria-components';
 import { cx } from './cx.js';
+import { Chevron } from './Row.js';
 
 /** The props `Menu` gives its trigger: a native button that opens the popover and says so. */
 export interface MenuTriggerProps {
@@ -108,6 +109,10 @@ export interface MenuItemProps {
 	/** The text for typeahead when `children` is not a string. */
 	textValue?: string;
 	isDisabled?: boolean;
+	/** A line under the text (`kh-menu__supporting`), as android-ui's `AppMenuItem.supporting`. */
+	supporting?: ReactNode;
+	/** The arrow at the end (`kh-chevron`): the item opens a view, as android-ui's `navigates`. */
+	navigates?: boolean;
 }
 
 /** One of the menu's items (`kh-menu__item`). */
@@ -118,7 +123,9 @@ export function MenuItem({
 	href,
 	destructive = false,
 	textValue,
-	isDisabled
+	isDisabled,
+	supporting,
+	navigates = false
 }: MenuItemProps) {
 	return (
 		<AriaMenuItem
@@ -129,7 +136,15 @@ export function MenuItem({
 			isDisabled={isDisabled}
 		>
 			{icon}
-			{children}
+			{supporting === undefined || supporting === null ? (
+				children
+			) : (
+				<span className="kh-menu__text">
+					{children}
+					<span className="kh-menu__supporting">{supporting}</span>
+				</span>
+			)}
+			{navigates && <Chevron />}
 		</AriaMenuItem>
 	);
 }

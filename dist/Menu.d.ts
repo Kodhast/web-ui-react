@@ -44,8 +44,12 @@ export interface MenuItemProps {
     /** The text for typeahead when `children` is not a string. */
     textValue?: string;
     isDisabled?: boolean;
+    /** A line under the text (`kh-menu__supporting`), as android-ui's `AppMenuItem.supporting`. */
+    supporting?: ReactNode;
+    /** The arrow at the end (`kh-chevron`): the item opens a view, as android-ui's `navigates`. */
+    navigates?: boolean;
 }
 /** One of the menu's items (`kh-menu__item`). */
-export declare function MenuItem({ children, icon, onAction, href, destructive, textValue, isDisabled }: MenuItemProps): import("react").JSX.Element;
+export declare function MenuItem({ children, icon, onAction, href, destructive, textValue, isDisabled, supporting, navigates }: MenuItemProps): import("react").JSX.Element;
 /** A line between the menu's items (`kh-divider`). */
 export declare function MenuSeparator(): import("react").JSX.Element;

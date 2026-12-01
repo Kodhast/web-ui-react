@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, Separator as AriaSeparator } from 'react-aria-components';
 import { cx } from './cx.js';
+import { Chevron } from './Row.js';
 /**
  * web-ui's `.kh-menu` (android-ui's AppMenuPopup): a native popover (`<div popover>`) opened by its trigger with
  * `popovertarget`, so that Chrome anchors it under the button, lined up with its end (web-ui's `position-area`),
@@ -36,8 +37,8 @@ export function Menu({ trigger, children, header, above = false, id, ...props })
             }), _jsxs("div", { ref: popover, id: menuId, className: cx('kh-menu', above && 'kh-menu--above'), popover: "auto", children: [header, _jsx(AriaMenu, { ref: list, className: "", "aria-label": props['aria-label'], onClose: () => popover.current?.hidePopover(), children: children })] })] }));
 }
 /** One of the menu's items (`kh-menu__item`). */
-export function MenuItem({ children, icon, onAction, href, destructive = false, textValue, isDisabled }) {
-    return (_jsxs(AriaMenuItem, { className: cx('kh-menu__item', destructive && 'kh-menu__item--destructive'), textValue: textValue ?? (typeof children === 'string' ? children : undefined), onAction: onAction, href: href, isDisabled: isDisabled, children: [icon, children] }));
+export function MenuItem({ children, icon, onAction, href, destructive = false, textValue, isDisabled, supporting, navigates = false }) {
+    return (_jsxs(AriaMenuItem, { className: cx('kh-menu__item', destructive && 'kh-menu__item--destructive'), textValue: textValue ?? (typeof children === 'string' ? children : undefined), onAction: onAction, href: href, isDisabled: isDisabled, children: [icon, supporting === undefined || supporting === null ? (children) : (_jsxs("span", { className: "kh-menu__text", children: [children, _jsx("span", { className: "kh-menu__supporting", children: supporting })] })), navigates && _jsx(Chevron, {})] }));
 }
 /** A line between the menu's items (`kh-divider`). */
 export function MenuSeparator() {

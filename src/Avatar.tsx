@@ -9,7 +9,10 @@ export interface AvatarProps extends Omit<
 	name?: string | null;
 	/** The account's picture, e.g. Google's profile picture. One that does not load gives way to the initials. */
 	photoUrl?: string | null;
-	/** The dot for a connection (`kh-avatar--online`); `aria-label` should say it too. */
+	/**
+	 * The dot, only for someone signed in: `true` the green dot (`kh-avatar--online`), `false` the grey hollow
+	 * ring (`kh-avatar--offline`), `undefined` none. `aria-label` should say it too.
+	 */
 	online?: boolean;
 	/** Makes the avatar a button. A button that opens a menu takes `popoverTarget` instead (see `Menu`). */
 	onPress?: () => void;
@@ -27,11 +30,9 @@ export function initials(name: string): string | null {
 	return ends.map((word = '') => (word.match(/\p{L}/u)?.[0] ?? '').toUpperCase()).join('');
 }
 
-/** Material's person, for an avatar without a name. */
+/** android-ui's person (Lucide's user, web-ui's mask), for an avatar without a name. */
 const Person = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-	</svg>
+	<span className="kh-account-menu__icon kh-account-menu__icon--person" aria-hidden="true" />
 );
 
 /**
@@ -39,7 +40,7 @@ const Person = () => (
  * of 36 in a touch target of 48. A button with `onPress` or `popoverTarget` (then `aria-label` is needed), otherwise
  * only a picture.
  */
-export function Avatar({ name, photoUrl, online = false, onPress, ref, ...button }: AvatarProps) {
+export function Avatar({ name, photoUrl, online, onPress, ref, ...button }: AvatarProps) {
 	// A picture that does not load is dropped, until there is a new address.
 	const [failed, setFailed] = useState<string | null>(null);
 	const letters = name ? initials(name) : null;
@@ -56,7 +57,11 @@ export function Avatar({ name, photoUrl, online = false, onPress, ref, ...button
 			)}
 		</span>
 	);
-	const className = cx('kh-avatar', online && 'kh-avatar--online');
+	const className = cx(
+		'kh-avatar',
+		online === true && 'kh-avatar--online',
+		online === false && 'kh-avatar--offline'
+	);
 	if (onPress === undefined && button.popoverTarget === undefined) {
 		return (
 			<span className={className} aria-hidden="true">
