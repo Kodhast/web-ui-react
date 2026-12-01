@@ -287,7 +287,15 @@ function SheetDemo() {
 }
 
 /** A top screen of a made-up time report under the header, as web-ui's AppHeader frames. */
-const HeaderScreen = ({ bouncing = false, version }: { bouncing?: boolean; version?: string }) => (
+const HeaderScreen = ({
+	bouncing = false,
+	version,
+	update = false
+}: {
+	bouncing?: boolean;
+	version?: string;
+	update?: boolean;
+}) => (
 	<>
 		<Header
 			icon={<Box />}
@@ -297,6 +305,7 @@ const HeaderScreen = ({ bouncing = false, version }: { bouncing?: boolean; versi
 			dots
 			bouncing={bouncing}
 			version={version}
+			update={update}
 			trailing={
 				<button className="kh-avatar kh-avatar--online" type="button" aria-label="Konto">
 					<span className="kh-avatar__circle">AB</span>
@@ -719,7 +728,12 @@ export function Gallery() {
 							onPress={() => {}}
 							aria-label="Konto och inställningar, ansluten"
 						/>
-						<Avatar name="Anna Berg" onPress={() => {}} aria-label="Konto och inställningar" />
+						<Avatar
+							name="Anna Berg"
+							online={false}
+							onPress={() => {}}
+							aria-label="Konto och inställningar, utan anslutning"
+						/>
 						<Avatar onPress={() => {}} aria-label="Konto och inställningar" />
 					</div>
 				</Part>
@@ -746,6 +760,24 @@ export function Gallery() {
 						/>
 					</div>
 				</Part>
+				<Part
+					title="Kontomenyn med ny version"
+					shot="AccountMenu_ny_version"
+					tall
+					click=".kh-avatar"
+				>
+					<div className="hoger">
+						<AccountMenu
+							account={anna}
+							appName="Tidrapporten"
+							online
+							onOpenSettings={() => {}}
+							onOpenAbout={() => {}}
+							onSignOut={() => {}}
+							update="1.17.0"
+						/>
+					</div>
+				</Part>
 				<Part title="Kontomenyn utloggad" shot="AccountMenuAvatar_utloggad" tall click=".kh-avatar">
 					<div className="hoger">
 						<AccountMenu
@@ -760,6 +792,9 @@ export function Gallery() {
 				</Part>
 				<Part title="Sidhuvud i vila med version" shot="AppHeader_vila_version" depth scroll={0}>
 					<HeaderScreen version="1.3.0" />
+				</Part>
+				<Part title="Sidhuvud med ny version" shot="AppHeader_ny_version" depth scroll={0}>
+					<HeaderScreen version="1.3.0" update />
 				</Part>
 				<Part title="Sidhuvud i vila" shot="AppHeader_vila" depth scroll={0}>
 					<HeaderScreen />

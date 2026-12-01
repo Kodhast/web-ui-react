@@ -1,4 +1,5 @@
 export { AccountMenu, AccountRow } from './AccountMenu.js';
+export { isNewer, useAppUpdate, UPDATE_INTERVAL } from './AppUpdate.js';
 export { Avatar, initials } from './Avatar.js';
 export { BottomSheet } from './BottomSheet.js';
 export { Button, buttonClass } from './Button.js';

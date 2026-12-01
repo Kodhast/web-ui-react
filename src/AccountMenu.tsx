@@ -37,37 +37,9 @@ export function AccountRow({
 	);
 }
 
-/** Icons as android-ui's (Lucide's lines, 24 with a stroke of 2). */
-const line = {
-	fill: 'none',
-	stroke: 'currentColor',
-	strokeWidth: 2,
-	strokeLinecap: 'round',
-	strokeLinejoin: 'round'
-} as const;
-const SettingsIcon = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<path {...line} d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z" />
-		<path
-			{...line}
-			d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
-		/>
-	</svg>
-);
-const AboutIcon = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<path {...line} d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20zM12 16v-4M12 8h.01" />
-	</svg>
-);
-const SignOutIcon = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<path {...line} d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-	</svg>
-);
-const SignInIcon = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<path {...line} d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
-	</svg>
+/** android-ui's icons for the menu (Lucide's lines), as web-ui's masks in the text's colour. */
+const Icon = ({ name }: { name: 'settings' | 'gallery' | 'about' | 'sign-out' | 'sign-in' }) => (
+	<span className={`kh-account-menu__icon kh-account-menu__icon--${name}`} aria-hidden="true" />
 );
 
 export interface AccountMenuProps {
@@ -85,14 +57,25 @@ export interface AccountMenuProps {
 	onSignOut: () => void;
 	/** Logga in med Google when nobody is signed in; without it no sign-in item. */
 	onSignIn?: () => void;
-	/** The avatar's dot: connected (`true`), not connected (`false`, no dot) or not shown (`undefined`). */
+	/** A line under Logga in med Google, e.g. "För säkerhetskopia på Drive". */
+	signInNote?: string;
+	/**
+	 * The avatar's dot, only when signed in: connected (`true`, green), not connected (`false`, a grey hollow
+	 * ring) or not shown (`undefined`).
+	 */
 	online?: boolean;
+	/** Komponentgalleri, after Inställningar – for the debug build only. A link with `galleryHref`, else `onOpenGallery`. */
+	onOpenGallery?: () => void;
+	galleryHref?: string;
+	/** A newer version (e.g. from `useAppUpdate`): "Ny version X finns" under Om. */
+	update?: string | null;
 }
 
 /**
  * android-ui's AccountMenuAvatar: the avatar and the menu under it, in the same fixed order in every Kodhäst app
- * (android-ui #102, variant B) – the account row, Inställningar, Om <appName>, a line and Logga ut (which asks
- * "Logga ut?" first) or Logga in med Google.
+ * (android-ui #102, variant B) – the account row, Inställningar, Komponentgalleri (debug), Om <appName> with
+ * "Ny version X finns" under it, a line and Logga ut (which asks "Logga ut?" first) or Logga in med Google.
+ * The items that open a view have the arrow, as in android-ui.
  */
 export function AccountMenu({
 	account,
@@ -103,10 +86,16 @@ export function AccountMenu({
 	aboutHref,
 	onSignOut,
 	onSignIn,
-	online
+	signInNote,
+	online,
+	onOpenGallery,
+	galleryHref,
+	update
 }: AccountMenuProps) {
 	const [confirm, setConfirm] = useState(false);
-	const connection = online === undefined ? '' : online ? ', ansluten' : ', utan anslutning';
+	// The dot only for someone signed in; signed out the person without a dot (android-ui).
+	const dot = account ? online : undefined;
+	const connection = dot === undefined ? '' : dot ? ', ansluten' : ', utan anslutning';
 	return (
 		<>
 			<Menu
@@ -115,7 +104,7 @@ export function AccountMenu({
 					<Avatar
 						name={account?.name || account?.email}
 						photoUrl={account?.photoUrl}
-						online={online}
+						online={dot}
 						aria-label={`Konto och inställningar${connection}`}
 					/>
 				}
@@ -128,20 +117,47 @@ export function AccountMenu({
 					)
 				}
 			>
-				<MenuItem icon={<SettingsIcon />} href={settingsHref} onAction={onOpenSettings}>
+				<MenuItem
+					icon={<Icon name="settings" />}
+					href={settingsHref}
+					onAction={onOpenSettings}
+					navigates
+				>
 					Inställningar
 				</MenuItem>
-				<MenuItem icon={<AboutIcon />} href={aboutHref} onAction={onOpenAbout}>
+				{(galleryHref !== undefined || onOpenGallery) && (
+					<MenuItem
+						icon={<Icon name="gallery" />}
+						href={galleryHref}
+						onAction={onOpenGallery}
+						navigates
+					>
+						Komponentgalleri
+					</MenuItem>
+				)}
+				<MenuItem
+					icon={<Icon name="about" />}
+					href={aboutHref}
+					onAction={onOpenAbout}
+					navigates
+					textValue={`Om ${appName}`}
+					supporting={update ? `Ny version ${update} finns` : undefined}
+				>
 					{`Om ${appName}`}
 				</MenuItem>
 				{(account || onSignIn) && <MenuSeparator />}
 				{account ? (
-					<MenuItem icon={<SignOutIcon />} onAction={() => setConfirm(true)}>
+					<MenuItem icon={<Icon name="sign-out" />} onAction={() => setConfirm(true)}>
 						Logga ut
 					</MenuItem>
 				) : (
 					onSignIn && (
-						<MenuItem icon={<SignInIcon />} onAction={onSignIn}>
+						<MenuItem
+							icon={<Icon name="sign-in" />}
+							onAction={onSignIn}
+							textValue="Logga in med Google"
+							supporting={signInNote}
+						>
 							Logga in med Google
 						</MenuItem>
 					)

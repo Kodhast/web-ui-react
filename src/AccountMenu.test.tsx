@@ -100,9 +100,11 @@ describe('AccountMenu', () => {
 		const { container, rerender } = render(
 			<AccountMenu account={null} appName="Tidrapporten" onSignOut={() => {}} online={false} />
 		);
-		const avatar = screen.getByRole('button', { name: 'Konto och inställningar, utan anslutning' });
+		// Signed out: the person without a dot, whatever the connection (android-ui).
+		const avatar = screen.getByRole('button', { name: 'Konto och inställningar' });
 		expect(avatar).not.toHaveClass('kh-avatar--online');
-		expect(avatar.querySelector('svg')).not.toBeNull();
+		expect(avatar).not.toHaveClass('kh-avatar--offline');
+		expect(avatar.querySelector('.kh-account-menu__icon--person')).not.toBeNull();
 		await open();
 		expect(container.querySelector('.kh-menu .kh-row')).toBeNull();
 		expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
@@ -115,5 +117,64 @@ describe('AccountMenu', () => {
 		);
 		await userEvent.click(screen.getByRole('menuitem', { name: 'Logga in med Google' }));
 		expect(onSignIn).toHaveBeenCalledOnce();
+	});
+
+	it('signed in without a connection: the grey ring', () => {
+		render(
+			<AccountMenu account={anna} appName="Tidrapporten" onSignOut={() => {}} online={false} />
+		);
+		const avatar = screen.getByRole('button', { name: 'Konto och inställningar, utan anslutning' });
+		expect(avatar).toHaveClass('kh-avatar--offline');
+	});
+
+	it('has the arrow on the items that open a view, Komponentgalleri after Inställningar and the new version under Om', async () => {
+		const onOpenGallery = vi.fn();
+		const { container } = render(
+			<AccountMenu
+				account={anna}
+				appName="Tidrapporten"
+				settingsHref="#/installningar"
+				aboutHref="#/om"
+				onOpenGallery={onOpenGallery}
+				update="1.17.0"
+				onSignOut={() => {}}
+			/>
+		);
+		await open();
+		const items = screen.getAllByRole('menuitem');
+		expect(
+			items.map(
+				(item) => item.querySelector('.kh-menu__text')?.firstChild?.textContent ?? item.textContent
+			)
+		).toEqual(['Inställningar', 'Komponentgalleri', 'Om Tidrapporten', 'Logga ut']);
+		expect(items.map((item) => item.querySelector('.kh-chevron') !== null)).toEqual([
+			true,
+			true,
+			true,
+			false
+		]);
+		expect(items[2]!.querySelector('.kh-menu__supporting')).toHaveTextContent(
+			'Ny version 1.17.0 finns'
+		);
+		expect(screen.getAllByRole('separator')).toHaveLength(2);
+		await userEvent.click(items[1]!);
+		expect(onOpenGallery).toHaveBeenCalledOnce();
+		expectOnlyWebUi(container);
+	});
+
+	it('shows the note under Logga in med Google', async () => {
+		render(
+			<AccountMenu
+				account={null}
+				appName="Fonder"
+				onSignOut={() => {}}
+				onSignIn={() => {}}
+				signInNote="För säkerhetskopia på Drive"
+			/>
+		);
+		await open();
+		expect(screen.getByRole('menuitem', { name: /Logga in med Google/ })).toHaveTextContent(
+			'För säkerhetskopia på Drive'
+		);
 	});
 });

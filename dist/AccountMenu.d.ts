@@ -28,12 +28,23 @@ export interface AccountMenuProps {
     onSignOut: () => void;
     /** Logga in med Google when nobody is signed in; without it no sign-in item. */
     onSignIn?: () => void;
-    /** The avatar's dot: connected (`true`), not connected (`false`, no dot) or not shown (`undefined`). */
+    /** A line under Logga in med Google, e.g. "För säkerhetskopia på Drive". */
+    signInNote?: string;
+    /**
+     * The avatar's dot, only when signed in: connected (`true`, green), not connected (`false`, a grey hollow
+     * ring) or not shown (`undefined`).
+     */
     online?: boolean;
+    /** Komponentgalleri, after Inställningar – for the debug build only. A link with `galleryHref`, else `onOpenGallery`. */
+    onOpenGallery?: () => void;
+    galleryHref?: string;
+    /** A newer version (e.g. from `useAppUpdate`): "Ny version X finns" under Om. */
+    update?: string | null;
 }
 /**
  * android-ui's AccountMenuAvatar: the avatar and the menu under it, in the same fixed order in every Kodhäst app
- * (android-ui #102, variant B) – the account row, Inställningar, Om <appName>, a line and Logga ut (which asks
- * "Logga ut?" first) or Logga in med Google.
+ * (android-ui #102, variant B) – the account row, Inställningar, Komponentgalleri (debug), Om <appName> with
+ * "Ny version X finns" under it, a line and Logga ut (which asks "Logga ut?" first) or Logga in med Google.
+ * The items that open a view have the arrow, as in android-ui.
  */
-export declare function AccountMenu({ account, appName, onOpenSettings, settingsHref, onOpenAbout, aboutHref, onSignOut, onSignIn, online }: AccountMenuProps): import("react").JSX.Element;
+export declare function AccountMenu({ account, appName, onOpenSettings, settingsHref, onOpenAbout, aboutHref, onSignOut, onSignIn, signInNote, online, onOpenGallery, galleryHref, update }: AccountMenuProps): import("react").JSX.Element;

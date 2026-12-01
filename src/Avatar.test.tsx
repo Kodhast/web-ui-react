@@ -14,7 +14,9 @@ describe('Avatar', () => {
 		const { container, rerender } = render(<Avatar name="Anna Berg" />);
 		expect(container.querySelector('.kh-avatar__circle')).toHaveTextContent('AB');
 		rerender(<Avatar />);
-		expect(container.querySelector('.kh-avatar__circle > svg')).not.toBeNull();
+		expect(
+			container.querySelector('.kh-avatar__circle > .kh-account-menu__icon--person')
+		).not.toBeNull();
 		expect(container.querySelector('.kh-avatar')).toHaveAttribute('aria-hidden', 'true');
 	});
 
@@ -39,5 +41,15 @@ describe('Avatar', () => {
 		await userEvent.click(button);
 		expect(onPress).toHaveBeenCalledOnce();
 		expectOnlyWebUi(container);
+	});
+
+	it('shows the green dot connected, the grey ring without a connection and nothing undecided', () => {
+		const { container, rerender } = render(<Avatar name="Anna Berg" online />);
+		expect(container.querySelector('.kh-avatar')).toHaveClass('kh-avatar--online');
+		rerender(<Avatar name="Anna Berg" online={false} />);
+		expect(container.querySelector('.kh-avatar')).toHaveClass('kh-avatar--offline');
+		expect(container.querySelector('.kh-avatar')).not.toHaveClass('kh-avatar--online');
+		rerender(<Avatar name="Anna Berg" />);
+		expect(container.querySelector('.kh-avatar')!.className).toBe('kh-avatar');
 	});
 });

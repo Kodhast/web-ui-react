@@ -1,4 +1,5 @@
 export { AccountMenu, AccountRow, type AccountInfo, type AccountMenuProps, type AccountRowProps } from './AccountMenu.js';
+export { isNewer, useAppUpdate, UPDATE_INTERVAL, type AppUpdateOptions } from './AppUpdate.js';
 export { Avatar, initials, type AvatarProps } from './Avatar.js';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet.js';
 export { Button, buttonClass, type ButtonProps, type ButtonVariant } from './Button.js';

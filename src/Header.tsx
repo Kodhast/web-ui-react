@@ -11,6 +11,8 @@ export interface HeaderProps {
 	name?: ReactNode;
 	/** The app's version after the name (`kh-header__version`): small and dimmed, left out when it does not fit. */
 	version?: ReactNode;
+	/** A newer version exists: the dot after the version (`data-update`), as android-ui's AppHeader. */
+	update?: boolean;
 	/** Under the title, e.g. a greeting or a count. */
 	subtitle?: ReactNode;
 	/** At the end of the top row: the account's avatar, a status or a button. */
@@ -30,6 +32,7 @@ export function Header({
 	icon,
 	name,
 	version,
+	update = false,
 	subtitle,
 	trailing,
 	dots = false,
@@ -40,7 +43,11 @@ export function Header({
 		null,
 		icon && cloneElement(icon, { className: cx('kh-header__icon', icon.props.className) }),
 		name !== undefined && <span className="kh-header__name">{name}</span>,
-		version !== undefined && <span className="kh-header__version">{version}</span>,
+		version !== undefined && (
+			<span className="kh-header__version" data-update={update ? '' : undefined}>
+				{version}
+			</span>
+		),
 		trailing !== undefined && <div className="kh-header__trailing">{trailing}</div>,
 		<h1 className="kh-header__title">
 			{(dots || bouncing) && <Dots bouncing={bouncing} />}

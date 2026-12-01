@@ -4,7 +4,10 @@ export interface AvatarProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
     name?: string | null;
     /** The account's picture, e.g. Google's profile picture. One that does not load gives way to the initials. */
     photoUrl?: string | null;
-    /** The dot for a connection (`kh-avatar--online`); `aria-label` should say it too. */
+    /**
+     * The dot, only for someone signed in: `true` the green dot (`kh-avatar--online`), `false` the grey hollow
+     * ring (`kh-avatar--offline`), `undefined` none. `aria-label` should say it too.
+     */
     online?: boolean;
     /** Makes the avatar a button. A button that opens a menu takes `popoverTarget` instead (see `Menu`). */
     onPress?: () => void;
