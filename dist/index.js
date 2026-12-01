@@ -25,3 +25,4 @@ export { TimeField } from './TimeField.js';
 export { TimePicker } from './TimePicker.js';
 export { Toolbar } from './Toolbar.js';
 export { TopBar } from './TopBar.js';
+export { changeView } from './ViewTransition.js';
