@@ -62,6 +62,37 @@ try {
 					() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
 				);
 			}
+			// data-svep: each kh-swipe is dragged this far to the left with a finger and held, so that the word shows.
+			const swipe = await frame.getAttribute('data-svep');
+			if (swipe) {
+				await frame.evaluate((element, distance) => {
+					for (const [index, swipe] of [...element.querySelectorAll('kh-swipe')].entries()) {
+						const box = swipe.getBoundingClientRect();
+						const y = box.top + box.height / 2;
+						const row = swipe.lastElementChild;
+						if (!row) continue;
+						/** @param {string} type @param {number} x */
+						const pointer = (type, x) =>
+							row.dispatchEvent(
+								new PointerEvent(type, {
+									bubbles: true,
+									pointerId: 10 + index,
+									pointerType: 'touch',
+									isPrimary: true,
+									clientX: x,
+									clientY: y
+								})
+							);
+						const start = box.right - 40;
+						pointer('pointerdown', start);
+						pointer('pointermove', start - 20);
+						pointer('pointermove', start - distance);
+					}
+				}, Number(swipe));
+				await frame.evaluate(
+					() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+				);
+			}
 			// data-tid: bouncing dots stand still this many ms into the period (like the Roborazzi test's clock).
 			const time = await frame.getAttribute('data-tid');
 			if (time) {

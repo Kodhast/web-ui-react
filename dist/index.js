@@ -16,6 +16,7 @@ export { Pill, Pills } from './Pill.js';
 export { ReorderList, reorder } from './ReorderList.js';
 export { Chip } from './Chip.js';
 export { Chevron, Row } from './Row.js';
+export { Swipe } from './Swipe.js';
 export { FilterChips } from './FilterChips.js';
 export { SegmentedChoice } from './SegmentedChoice.js';
 export { Stepper } from './Stepper.js';
