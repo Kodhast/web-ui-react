@@ -21,6 +21,7 @@ import {
 	Row,
 	SegmentedChoice,
 	Stepper,
+	Swipe,
 	SwitchRow,
 	TextField,
 	TimeField,
@@ -127,6 +128,7 @@ function Part({
 	click,
 	tall = false,
 	animate = false,
+	swipe,
 	children
 }: {
 	title: string;
@@ -150,6 +152,8 @@ function Part({
 	tall?: boolean;
 	/** Scroll-driven animations (the time wheels' numbers) show their state in the screenshot (data-animera in web-ui). */
 	animate?: boolean;
+	/** The screenshot drags each `kh-swipe` in the frame this far to the left with a finger, and holds (data-svep). */
+	swipe?: number;
 	children: ReactNode;
 }) {
 	const scroller = useRef<HTMLDivElement>(null);
@@ -177,6 +181,7 @@ function Part({
 				data-rull={scroll}
 				data-klick={click}
 				data-animera={animate ? '' : undefined}
+				data-svep={swipe}
 			>
 				{scroll === undefined ? (
 					children
@@ -335,6 +340,41 @@ function CodeOrder() {
 				items={codes}
 				onReorder={(ids) => setCodes(ids.map((id) => codes.find((code) => code.id === id)!))}
 				aria-label="Kund A:s koder"
+			/>
+		</Card>
+	);
+}
+
+/** Made-up rows that are swiped to the left (web-ui's SwipeToDelete_svept): Radera asks first, the others hide at once. */
+function SwipeRows() {
+	const [rows, setRows] = useState([
+		{ id: 'a', title: '08:05–09:00', subtitle: 'Uppdrag A · Möten', label: 'Radera' },
+		{ id: 'b', title: 'Lunch 11:45–12:30', subtitle: 'Paus · 45 min', label: 'Dölj', hide: true },
+		{ id: 'c', title: 'Kund B', subtitle: 'Avslutat uppdrag', label: 'Arkivera', archive: true }
+	]);
+	const [asking, setAsking] = useState<string | null>(null);
+	const remove = (id: string) => setRows((current) => current.filter((row) => row.id !== id));
+	return (
+		<Card>
+			{rows.map((row) => (
+				<Swipe
+					key={row.id}
+					label={row.label}
+					tone={row.hide || row.archive ? 'hide' : undefined}
+					icon={row.hide ? 'hide' : undefined}
+					onSwipe={() => (row.hide || row.archive ? remove(row.id) : setAsking(row.id))}
+				>
+					<Row title={row.title} subtitle={row.subtitle} onPress={() => {}} />
+				</Swipe>
+			))}
+			<ConfirmDialog
+				title="Radera intervallet?"
+				text="08:05–09:00 försvinner från dagen."
+				confirmLabel="Radera"
+				destructive
+				onConfirm={() => asking && remove(asking)}
+				isOpen={asking !== null}
+				onOpenChange={(open) => !open && setAsking(null)}
 			/>
 		</Card>
 	);
@@ -635,6 +675,12 @@ export function Gallery() {
 				</Part>
 				<Part title="Dra för att ändra ordning med djup" shot="Webb_dra_ordning_djup" depth>
 					<CodeOrder />
+				</Part>
+				<Part title="Svep åt vänster" shot="SwipeToDelete_svept" swipe={100}>
+					<SwipeRows />
+				</Part>
+				<Part title="Svep åt vänster, i vila" shot="Webb_svep_vila">
+					<SwipeRows />
 				</Part>
 				<Part title="Segmentval" shot="AppSegmentedChoice_tema">
 					<SegmentedChoice

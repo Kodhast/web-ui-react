@@ -17,6 +17,7 @@ export { ReorderList, reorder, type ReorderItem, type ReorderListProps } from '.
 export { Chip, type ChipProps } from './Chip.js';
 export { Chevron, Row, type RowProps } from './Row.js';
 export type { PressableProps } from './Surface.js';
+export { Swipe, type SwipeProps } from './Swipe.js';
 export { FilterChips, type ChipOption, type FilterChipsProps } from './FilterChips.js';
 export { SegmentedChoice, type SegmentedChoiceProps, type SegmentedOption } from './SegmentedChoice.js';
 export { Stepper, type StepperProps } from './Stepper.js';
