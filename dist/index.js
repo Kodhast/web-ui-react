@@ -20,6 +20,7 @@ export { Swipe } from './Swipe.js';
 export { FilterChips } from './FilterChips.js';
 export { SegmentedChoice } from './SegmentedChoice.js';
 export { Stepper } from './Stepper.js';
+export { Steps } from './Steps.js';
 export { Switch, SwitchRow } from './Switch.js';
 export { TextField } from './TextField.js';
 export { TimeField } from './TimeField.js';

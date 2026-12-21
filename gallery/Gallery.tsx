@@ -21,6 +21,7 @@ import {
 	Row,
 	SegmentedChoice,
 	Stepper,
+	Steps,
 	Swipe,
 	SwitchRow,
 	TextField,
@@ -28,6 +29,8 @@ import {
 	Toolbar,
 	TopBar
 } from '../src';
+
+const STEPS = ['Stäm av', 'Konsultbolaget', 'Kund A', 'Klart'];
 
 /** Material Symbols' add, as in web-ui's gallery. */
 const Add = () => (
@@ -616,6 +619,18 @@ export function Gallery() {
 						<SwitchRow title="Låst på" defaultSelected isDisabled />
 						<SwitchRow title="Låst av" isDisabled />
 					</Card>
+				</Part>
+				<Part title="Stegrad" shot="Steps_lagen">
+					<div className="kh-cards">
+						<Steps steps={STEPS} current={0} aria-label="Steg 1" />
+						<Steps steps={STEPS} current={1} doneTone="ton-gron" aria-label="Steg 2" />
+						<Steps
+							steps={STEPS}
+							current={STEPS.length}
+							doneTone="ton-gron"
+							aria-label="Alla klara"
+						/>
+					</div>
 				</Part>
 				<Part title="Stegare" shot="QuantityStepper_varianter">
 					<div>
