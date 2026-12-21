@@ -21,6 +21,7 @@ export { Swipe, type SwipeProps } from './Swipe.js';
 export { FilterChips, type ChipOption, type FilterChipsProps } from './FilterChips.js';
 export { SegmentedChoice, type SegmentedChoiceProps, type SegmentedOption } from './SegmentedChoice.js';
 export { Stepper, type StepperProps } from './Stepper.js';
+export { Steps, type StepsProps } from './Steps.js';
 export { Switch, SwitchRow, type SwitchProps, type SwitchRowProps } from './Switch.js';
 export { TextField, type TextFieldProps } from './TextField.js';
 export { TimeField, type TimeFieldProps } from './TimeField.js';

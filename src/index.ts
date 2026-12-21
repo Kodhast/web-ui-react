@@ -38,6 +38,7 @@ export {
 	type SegmentedOption
 } from './SegmentedChoice.js';
 export { Stepper, type StepperProps } from './Stepper.js';
+export { Steps, type StepsProps } from './Steps.js';
 export { Switch, SwitchRow, type SwitchProps, type SwitchRowProps } from './Switch.js';
 export { TextField, type TextFieldProps } from './TextField.js';
 export { TimeField, type TimeFieldProps } from './TimeField.js';
