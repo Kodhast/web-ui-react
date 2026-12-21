@@ -63,5 +63,5 @@ skärmdumparna.
 ## Arbetsflöde och modellval
 
 Issue till PR följer skill `android:arbetsflode` (stommen); basgren `main`. Granskning: `/code-review`
-tills repot har en egen granskare. Modellval: skill `android:ai-model-choice` – Opus 5.5 som standard,
+tills repot har en egen granskare. Modellval: skill `android:ai-model-choice` – Opus 5.6 som standard,
 Sonnet för en enskild komponent enligt mönstret, Fable 5.2 bara med skäl och medium eller high effort.
