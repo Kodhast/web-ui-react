@@ -6,6 +6,7 @@ import {
 	BottomSheet,
 	Button,
 	Card,
+	CheckRow,
 	Chip,
 	ConfirmDialog,
 	Dots,
@@ -604,6 +605,25 @@ export function Gallery() {
 							<Archive />
 						</IconButton>
 					</div>
+				</Part>
+				<Part title="Kryssrader" shot="CheckRow_varianter">
+					<Card>
+						<CheckRow title="Alvedon 500 mg" subtitle="9 tabletter" />
+						<CheckRow
+							title="Solkräm"
+							subtitle="1 tub"
+							accentClass="accent-primar"
+							defaultSelected
+						/>
+						<CheckRow title="Levaxin 50 µg" subtitle="9 tabletter" trailing={<Pill>Ändrad</Pill>} />
+					</Card>
+				</Part>
+				<Part title="Kryssrader med djup" shot="Webb_kryssrad_djup" depth>
+					<Card>
+						<CheckRow title="Havregryn" subtitle="1 paket" />
+						<CheckRow title="Mjölk" subtitle="3 liter" defaultSelected />
+						<CheckRow title="Ta med: Morötter" subtitle="plain" plain defaultSelected />
+					</Card>
 				</Part>
 				<Part title="Reglagerader" shot="SwitchRow_varianter">
 					<Card>
