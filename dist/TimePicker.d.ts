@@ -1,3 +1,4 @@
+import { type Ref } from 'react';
 export interface TimePickerProps {
     /** The time as "HH:MM", 24 hours. A minute between the steps is shown on the nearest step. */
     value: string;
@@ -16,4 +17,12 @@ export interface TimePickerProps {
  * reports the number in the middle, and stands on the app's value again if the app keeps the old one. Put it in a
  * `ConfirmDialog`, or use `TimeField`, which opens it in its own dialog.
  */
-export declare function TimePicker({ value, onChange, step, hourLabel, minuteLabel }: TimePickerProps): import("react").JSX.Element;
+export declare function TimePicker(props: TimePickerProps): import("react").JSX.Element;
+/** The time the wheels show right now as "HH:MM", also while the user's scroll has not stopped. */
+export interface TimeWheelsHandle {
+    read: () => string;
+}
+/** The wheels, for `TimeField`: its OK reads them through `ref`, since a wheel reports only when it has stopped. */
+export declare function TimeWheels({ value, onChange, step, hourLabel, minuteLabel, ref }: TimePickerProps & {
+    ref?: Ref<TimeWheelsHandle>;
+}): import("react").JSX.Element;

@@ -112,4 +112,14 @@ describe('TextField', () => {
 		);
 		expectOnlyWebUi(container);
 	});
+
+	it('disables the action button with the field', async () => {
+		const onPress = vi.fn();
+		render(
+			<TextField label="Kod" isDisabled action={{ icon: <svg />, label: 'Rensa', onPress }} />
+		);
+		await userEvent.click(screen.getByRole('button', { name: 'Rensa' }));
+		expect(onPress).not.toHaveBeenCalled();
+		expect(screen.getByRole('button', { name: 'Rensa' })).toBeDisabled();
+	});
 });

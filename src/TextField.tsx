@@ -54,7 +54,11 @@ export function TextField({
 				</Label>
 				{suffix !== undefined && <span className="kh-field__suffix">{suffix}</span>}
 				{action && (
-					<IconButton aria-label={action.label} onPress={action.onPress}>
+					<IconButton
+						aria-label={action.label}
+						onPress={action.onPress}
+						isDisabled={props.isDisabled}
+					>
 						{action.icon}
 					</IconButton>
 				)}

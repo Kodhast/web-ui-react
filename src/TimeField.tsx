@@ -1,9 +1,9 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Input, Label, Text, TextField as AriaTextField } from 'react-aria-components';
 import { Button } from './Button.js';
 import { IconButton } from './IconButton.js';
 import { Modal } from './Modal.js';
-import { TimePicker } from './TimePicker.js';
+import { TimeWheels, type TimeWheelsHandle } from './TimePicker.js';
 import { clampStep, snapTime } from './timeWheel.js';
 
 export interface TimeFieldProps {
@@ -139,17 +139,21 @@ interface PickerContentProps {
 /** The dialog's content: the wheels start on the field's time each time the dialog opens. */
 function PickerContent({ title, titleProps, value, step, onCancel, onPick }: PickerContentProps) {
 	const [draft, setDraft] = useState(value);
+	const wheels = useRef<TimeWheelsHandle>(null);
 	return (
 		<>
 			<h2 {...titleProps} className="kh-dialog__title">
 				{title}
 			</h2>
-			<TimePicker value={draft} onChange={setDraft} step={step} />
+			<TimeWheels ref={wheels} value={draft} onChange={setDraft} step={step} />
 			<div className="kh-dialog__actions">
 				<Button variant="text" onPress={onCancel}>
 					Avbryt
 				</Button>
-				<Button variant="text" onPress={() => onPick(snapTime(draft, clampStep(step)))}>
+				<Button
+					variant="text"
+					onPress={() => onPick(snapTime(wheels.current?.read() ?? draft, clampStep(step)))}
+				>
 					OK
 				</Button>
 			</div>

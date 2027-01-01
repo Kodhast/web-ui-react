@@ -117,6 +117,8 @@ describe('Swipe', () => {
 		drag(row, [{ x: 300 }, { x: 280, t: 200 }, { x: 220, t: 2000 }]);
 		expect(onSwipe).not.toHaveBeenCalled();
 		expect(swipe).toHaveAttribute('data-state', 'returning');
+		fireEvent.transitionEnd(swipe.querySelector('.kh-swipe__background')!);
+		expect(swipe).toHaveAttribute('data-state', 'returning');
 		fireEvent.transitionEnd(row);
 		expect(swipe).not.toHaveAttribute('data-state');
 	});
@@ -221,5 +223,85 @@ describe('Swipe', () => {
 		);
 		expect(swipe).not.toHaveAttribute('data-state');
 		expect(swipe).not.toHaveAttribute('style');
+	});
+
+	it('swipes the inner row in a foldout, not the row around it', () => {
+		const outer = vi.fn();
+		const inner = vi.fn();
+		render(
+			<Swipe onSwipe={outer}>
+				<div>
+					<Swipe inFoldout onSwipe={inner}>
+						<Row title="Inre" />
+					</Swipe>
+				</div>
+			</Swipe>
+		);
+		drag(screen.getByText('Inre'), [{ x: 300 }, { x: 290 }, { x: 100 }]);
+		expect(inner).toHaveBeenCalledOnce();
+		expect(outer).not.toHaveBeenCalled();
+	});
+
+	it('does not count a finger that has stopped as fast', () => {
+		const { row, onSwipe } = setup();
+		drag(row, [{ x: 300 }, { x: 288, t: 10 }, { x: 255, t: 50 }], { hold: true });
+		const up = new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientX: 255 });
+		Object.defineProperty(up, 'timeStamp', { value: 2000 });
+		act(() => {
+			row.dispatchEvent(up);
+		});
+		expect(onSwipe).not.toHaveBeenCalled();
+	});
+
+	it("ends React Aria's press when the drag is decided, so that the next tap counts", () => {
+		const cancelled = vi.fn();
+		document.addEventListener('pointercancel', cancelled);
+		const { row } = setup();
+		drag(row, [{ x: 300 }, { x: 295 }], { hold: true });
+		expect(cancelled).not.toHaveBeenCalled();
+		drag(row, [{ x: 300 }, { x: 290 }, { x: 250 }], { hold: true });
+		expect(cancelled).toHaveBeenCalledOnce();
+		expect((cancelled.mock.calls[0]![0] as PointerEvent).pointerId).toBe(1);
+		document.removeEventListener('pointercancel', cancelled);
+	});
+
+	it('swallows only the click of the drag itself', () => {
+		vi.useFakeTimers();
+		const onClick = vi.fn();
+		render(
+			<Swipe onSwipe={() => {}}>
+				<div className="kh-row">
+					<input type="checkbox" aria-label="Klar" onClick={onClick} />
+					<span>Rad</span>
+				</div>
+			</Swipe>
+		);
+		const box = screen.getByLabelText('Klar');
+		const swipeRow = () => drag(screen.getByText('Rad'), [{ x: 300 }, { x: 290 }, { x: 250 }]);
+		swipeRow();
+		fireEvent.pointerDown(box, { pointerId: 2, pointerType: 'touch', isPrimary: true });
+		fireEvent.click(box);
+		expect(onClick).toHaveBeenCalledTimes(1);
+		// Without a pointer (Enter or Space), once the row is back.
+		swipeRow();
+		act(() => {
+			vi.advanceTimersByTime(300);
+		});
+		fireEvent.click(box);
+		expect(onClick).toHaveBeenCalledTimes(2);
+	});
+
+	it('clears the returning state when it is disabled on its way back', () => {
+		const row = <Row title="Lucka" />;
+		const view = render(<Swipe onSwipe={() => {}}>{row}</Swipe>);
+		const swipe = view.container.querySelector('kh-swipe')!;
+		drag(swipe.lastElementChild!, [{ x: 300 }, { x: 290 }, { x: 100 }]);
+		expect(swipe).toHaveAttribute('data-state', 'returning');
+		view.rerender(
+			<Swipe onSwipe={() => {}} isDisabled>
+				{row}
+			</Swipe>
+		);
+		expect(swipe).not.toHaveAttribute('data-state');
 	});
 });

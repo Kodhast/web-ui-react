@@ -122,4 +122,24 @@ describe('SegmentedChoice', () => {
 		await user.click(disabled);
 		expect(onChange).not.toHaveBeenCalled();
 	});
+
+	it('does not choose the segment that last had the focus when the app has changed the value', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		const choice = (value: string) => (
+			<>
+				<button>Före</button>
+				<SegmentedChoice aria-label="Tema" options={options} value={value} onChange={onChange} />
+			</>
+		);
+		const { rerender } = render(choice('ljust'));
+		await user.click(screen.getByRole('radio', { name: 'System' }));
+		rerender(choice('system'));
+		await user.click(screen.getByRole('button', { name: 'Före' }));
+		rerender(choice('ljust'));
+		onChange.mockClear();
+		await user.tab();
+		expect(screen.getByRole('radiogroup')).toContainElement(document.activeElement as HTMLElement);
+		expect(onChange).not.toHaveBeenCalled();
+	});
 });

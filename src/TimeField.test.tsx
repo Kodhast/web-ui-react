@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -109,5 +109,29 @@ describe('TimeField', () => {
 		await user.click(field());
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Välj tid' })).toBeDisabled();
+	});
+
+	it('picks the number a wheel the user scrolls shows, though it has not stopped', async () => {
+		vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+		HTMLElement.prototype.scrollTo ??= () => {};
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(<Form start="08:00" onChange={onChange} />);
+		await user.click(field());
+		const hour = screen.getByRole('spinbutton', { name: 'Timme' });
+		fireEvent.touchStart(hour);
+		hour.scrollTop = (24 + 11) * 50;
+		await user.click(screen.getByRole('button', { name: 'OK' }));
+		expect(onChange).toHaveBeenCalledExactlyOnceWith('11:00');
+
+		// A tapped number counts at once, also while the wheel is still on its way there.
+		await user.click(field());
+		const again = screen.getByRole('spinbutton', { name: 'Timme' });
+		again.scrollTop = (24 + 11) * 50;
+		fireEvent.touchStart(again);
+		fireEvent.click(again.children[24 + 12]!);
+		await user.click(screen.getByRole('button', { name: 'OK' }));
+		expect(onChange).toHaveBeenLastCalledWith('12:00');
+		vi.restoreAllMocks();
 	});
 });

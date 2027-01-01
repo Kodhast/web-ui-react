@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 
 export interface SegmentedOption {
@@ -39,6 +39,23 @@ export function SegmentedChoice({
 		setInner(next);
 		onChange?.(next);
 	};
+	// Whether the last thing the user did was press an arrow key. Captured on the window, so before React Aria moves
+	// the focus for that key.
+	const byArrow = useRef(false);
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			byArrow.current = event.key.startsWith('Arrow');
+		};
+		const onPointerDown = () => {
+			byArrow.current = false;
+		};
+		window.addEventListener('keydown', onKeyDown, true);
+		window.addEventListener('pointerdown', onPointerDown, true);
+		return () => {
+			window.removeEventListener('keydown', onKeyDown, true);
+			window.removeEventListener('pointerdown', onPointerDown, true);
+		};
+	}, []);
 	return (
 		<ToggleButtonGroup
 			{...labels}
@@ -59,8 +76,9 @@ export function SegmentedChoice({
 					isDisabled={option.isDisabled}
 					className=""
 					onFocus={(event) => {
-						// Focus arriving from another segment in the group came from an arrow key (Tab leaves the
-						// group, a click selects anyway): the choice follows it. Selecting is idempotent.
+						// An arrow key moved the focus from another segment: the choice follows it. Tab into the group
+						// can also move it between segments (React Aria returns to the last focused one); that is no choice.
+						if (!byArrow.current) return;
 						const from = event.relatedTarget;
 						const group = event.currentTarget.closest('[role="radiogroup"]');
 						if (from instanceof Element && group?.contains(from)) select(option.value);
