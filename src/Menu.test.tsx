@@ -60,4 +60,16 @@ describe('Menu', () => {
 		);
 		expect(container.querySelector('.kh-menu')).toHaveClass('kh-menu', 'kh-menu--above');
 	});
+
+	it('focuses the first item that can be chosen', async () => {
+		render(
+			<Menu aria-label="Meny" trigger={<button type="button">Öppna</button>}>
+				<MenuItem isDisabled>Kopiera</MenuItem>
+				<MenuItem>Radera</MenuItem>
+			</Menu>
+		);
+		await userEvent.click(screen.getByRole('button', { name: 'Öppna' }));
+		await settle();
+		expect(screen.getByRole('menuitem', { name: 'Radera' })).toHaveFocus();
+	});
 });

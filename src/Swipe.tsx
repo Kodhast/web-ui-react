@@ -10,6 +10,8 @@ const SWIPE_THRESHOLD = 1 / 3;
 /** A fast drag (px per ms) is enough even when short, but never under SWIPE_FAST_MIN px. */
 const SWIPE_FAST = 0.5;
 const SWIPE_FAST_MIN = 40;
+/** A finger that has rested this long (ms) before it lifts did not drag fast. */
+const SWIPE_REST = 100;
 /** The return's transition is 200 ms in kh.css; after this the state is cleared even if no transitionend came. */
 const RETURN_FALLBACK = 300;
 
@@ -90,16 +92,19 @@ export function Swipe({
 
 		const settle = () => {
 			clearTimeout(fallback);
+			swallowClick = false;
 			setState((current) => (current === 'returning' ? null : current));
 		};
 
 		const onDown = (event: PointerEvent) => {
+			swallowClick = false;
 			if (event.pointerType === 'mouse' || !event.isPrimary) return;
 			// A row being dragged keeps its finger; an undecided touch whose pointerup went elsewhere is forgotten.
 			if (drag?.direction === 'left') return;
 			if (event.clientX < SWIPE_EDGE || event.clientX > window.innerWidth - SWIPE_EDGE) return;
 			if ((event.target as Element).closest('input, textarea, select, [contenteditable]')) return;
-			swallowClick = false;
+			// A row in an open foldout is swiped by itself, not with the row around it.
+			if ((event.target as Element).closest('kh-swipe') !== element) return;
 			drag = {
 				pointerId: event.pointerId,
 				x: event.clientX,
@@ -127,6 +132,14 @@ export function Swipe({
 					if (element.hasPointerCapture?.(event.pointerId) === false) {
 						element.setPointerCapture?.(event.pointerId);
 					}
+					// The press under the finger is over, as when the browser takes a touch for scrolling: React Aria
+					// listens on the document. Without this it waits for a pointerup it never sees, and loses the next tap.
+					element.ownerDocument.dispatchEvent(
+						new PointerEvent('pointercancel', {
+							pointerId: event.pointerId,
+							pointerType: event.pointerType
+						})
+					);
 				}
 			}
 			if (drag.direction !== 'left') return;
@@ -139,17 +152,17 @@ export function Swipe({
 
 		const end = (event: PointerEvent, cancelled: boolean) => {
 			if (!drag || event.pointerId !== drag.pointerId) return;
-			const { direction, offset, speed } = drag;
+			const { direction, offset, speed, lastTime } = drag;
 			drag = null;
 			if (direction !== 'left') return;
 			// The row was dragged: the press under the finger is not a press.
 			event.stopPropagation();
 			swallowClick = true;
 			const distance = -offset;
+			const fast = speed >= SWIPE_FAST && event.timeStamp - lastTime < SWIPE_REST;
 			const swiped =
 				!cancelled &&
-				(distance >= element.offsetWidth * SWIPE_THRESHOLD ||
-					(speed >= SWIPE_FAST && distance >= SWIPE_FAST_MIN));
+				(distance >= element.offsetWidth * SWIPE_THRESHOLD || (fast && distance >= SWIPE_FAST_MIN));
 			setState('returning');
 			move(0);
 			fallback = setTimeout(settle, RETURN_FALLBACK);
@@ -165,7 +178,9 @@ export function Swipe({
 			event.preventDefault();
 		};
 		const onReturned = (event: TransitionEvent) => {
-			if ((event.target as Element).parentElement === element) settle();
+			// The row's own glide (200 ms): the background's colour is done after 150.
+			const target = event.target as Element;
+			if (target.parentElement === element && !target.matches('.kh-swipe__background')) settle();
 		};
 
 		element.addEventListener('pointerdown', onDown);
@@ -182,11 +197,10 @@ export function Swipe({
 			element.removeEventListener('pointercancel', onCancel, true);
 			element.removeEventListener('click', onClick, true);
 			element.removeEventListener('transitionend', onReturned);
-			if (drag?.direction === 'left') {
-				move(0);
-				setState(null);
-			}
+			if (drag?.direction === 'left') move(0);
 			drag = null;
+			// Also on its way back: the listeners that would clear it are gone.
+			setState(null);
 		};
 	}, [element, isDisabled]);
 

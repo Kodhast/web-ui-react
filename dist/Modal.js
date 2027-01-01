@@ -25,19 +25,28 @@ function OpenModal({ className, role, isDismissable, onOpenChange, children }) {
     // React Aria handles Escape (useOverlay); the browser's own close request would close a destructive question.
     const escapeProps = {
         onKeyDown: (event) => {
-            if (event.key === 'Escape')
-                event.preventDefault();
+            if (event.key !== 'Escape')
+                return;
+            event.preventDefault();
+            // Not on to a dialog around this one: opened together, React Aria takes the outer one for the topmost.
+            event.stopPropagation();
         }
     };
     return (_jsx("dialog", { ...mergeProps(overlayProps, dialogProps, escapeProps), ref: ref, className: className, 
         // Other close requests (Android's back): the app decides, as for Escape.
+        // React bubbles cancel and close from a dialog or file input inside this one: those are not this one's.
         onCancel: (event) => {
+            if (event.target !== event.currentTarget)
+                return;
             event.preventDefault();
             if (isDismissable)
                 close();
         }, 
         // The browser closed it anyway (a repeated back without a tap in between cannot be cancelled): follow it.
-        onClose: close, onPointerDown: (event) => {
+        onClose: (event) => {
+            if (event.target === event.currentTarget)
+                close();
+        }, onPointerDown: (event) => {
             pressStartedOnBackdrop.current = isOnBackdrop(event);
         }, onClick: (event) => {
             if (isDismissable && pressStartedOnBackdrop.current && isOnBackdrop(event))

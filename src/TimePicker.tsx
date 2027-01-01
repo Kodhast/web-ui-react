@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+	useEffect,
+	useImperativeHandle,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type KeyboardEvent,
+	type Ref
+} from 'react';
 import { flushSync } from 'react-dom';
 import {
 	clampStep,
@@ -35,18 +43,39 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
  * reports the number in the middle, and stands on the app's value again if the app keeps the old one. Put it in a
  * `ConfirmDialog`, or use `TimeField`, which opens it in its own dialog.
  */
-export function TimePicker({
+export function TimePicker(props: TimePickerProps) {
+	return <TimeWheels {...props} />;
+}
+
+/** The time the wheels show right now as "HH:MM", also while the user's scroll has not stopped. */
+export interface TimeWheelsHandle {
+	read: () => string;
+}
+
+/** The wheels, for `TimeField`: its OK reads them through `ref`, since a wheel reports only when it has stopped. */
+export function TimeWheels({
 	value,
 	onChange,
 	step = 1,
 	hourLabel = 'Timme',
-	minuteLabel = 'Minut'
-}: TimePickerProps) {
+	minuteLabel = 'Minut',
+	ref
+}: TimePickerProps & { ref?: Ref<TimeWheelsHandle> }) {
+	const hourWheel = useRef<WheelHandle>(null);
+	const minuteWheel = useRef<WheelHandle>(null);
 	const minutes = minuteValues(clampStep(step));
 	const at = wheelIndexes(value, clampStep(step));
+	useImperativeHandle(ref, () => ({
+		read: () =>
+			formatTime(
+				hourWheel.current?.read() ?? at.hour,
+				minutes[minuteWheel.current?.read() ?? at.minute] ?? 0
+			)
+	}));
 	return (
 		<div className="kh-time-picker">
 			<Wheel
+				ref={hourWheel}
 				label={hourLabel}
 				values={HOURS}
 				index={at.hour}
@@ -56,6 +85,7 @@ export function TimePicker({
 				:
 			</span>
 			<Wheel
+				ref={minuteWheel}
 				label={minuteLabel}
 				values={minutes}
 				index={at.minute}
@@ -65,7 +95,13 @@ export function TimePicker({
 	);
 }
 
+interface WheelHandle {
+	/** The index in the middle while the user's scroll goes on, otherwise the app's. */
+	read: () => number;
+}
+
 interface WheelProps {
+	ref: Ref<WheelHandle>;
 	label: string;
 	values: number[];
 	/** The number in the middle, from the app. */
@@ -74,7 +110,7 @@ interface WheelProps {
 }
 
 /** One wheel: the numbers in several laps, snapped to the middle with `scroll-snap`, as kh.js builds it. */
-function Wheel({ label, values, index, onSelect }: WheelProps) {
+function Wheel({ ref: handle, label, values, index, onSelect }: WheelProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	const count = values.length;
 	const latest = useRef({ index, onSelect });
@@ -83,6 +119,20 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 	useLayoutEffect(() => {
 		latest.current = { index, onSelect };
 	});
+	// Only a scroll the user started is a choice. The wheel's own scroll to the app's value is not: quick arrow
+	// presses cut each other's scroll short, and where it stopped would be reported.
+	const byUser = useRef(false);
+	useImperativeHandle(
+		handle,
+		() => ({
+			read: () => {
+				const pitch = pitchOf(ref.current);
+				if (!byUser.current || !ref.current || !pitch) return latest.current.index;
+				return wrap(Math.round(ref.current.scrollTop / pitch), count);
+			}
+		}),
+		[count]
+	);
 
 	// The app's value: stand on it, the short way round; a step or two scrolls, a longer way jumps.
 	useLayoutEffect(() => {
@@ -106,11 +156,8 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 			if (pitch)
 				wheel.scrollTo({ top: middleOf(latest.current.index, count) * pitch, behavior: 'instant' });
 		};
-		// Only a scroll the user started is a choice. The wheel's own scroll to the app's value is not: quick arrow
-		// presses cut each other's scroll short, and where it stopped would be reported.
-		let byUser = false;
 		const onUser = () => {
-			byUser = true;
+			byUser.current = true;
 		};
 		// The wheel stopped: report the number in the middle, then stand on the app's value in the middle lap (the
 		// same number, or the old one if the app kept it). Unseen while the lap changes.
@@ -118,11 +165,11 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 			const pitch = pitchOf(wheel);
 			if (!pitch || drag) return;
 			setDragging(false);
-			if (!byUser) {
+			if (!byUser.current) {
 				standOnValue();
 				return;
 			}
-			byUser = false;
+			byUser.current = false;
 			const next = wrap(Math.round(wheel.scrollTop / pitch), count);
 			// flushSync: the app's answer is committed before the wheel is placed, also when it keeps the old time.
 			if (next !== latest.current.index) flushSync(() => latest.current.onSelect(next));
@@ -179,7 +226,7 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 					wheel.getBoundingClientRect().top +
 					wheel.scrollTop -
 					(wheel.clientHeight - pitch) / 2;
-				byUser = false;
+				byUser.current = false;
 				latest.current.onSelect(wrap(Math.floor(y / pitch), count));
 				return;
 			}
@@ -211,6 +258,7 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 		const move = { ArrowUp: -1, ArrowDown: 1 }[event.key];
 		if (!move) return;
 		event.preventDefault();
+		byUser.current = false;
 		onSelect(wrap(index + move, count));
 	};
 
@@ -235,7 +283,11 @@ function Wheel({ label, values, index, onSelect }: WheelProps) {
 					key={position}
 					className="kh-time-picker__item"
 					aria-hidden="true"
-					onClick={() => onSelect(position % count)}
+					onClick={() => {
+						// The press picked this number; the scroll there is the wheel's own.
+						byUser.current = false;
+						onSelect(position % count);
+					}}
 				>
 					{String(values[position % count]).padStart(2, '0')}
 				</div>

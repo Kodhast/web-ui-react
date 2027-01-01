@@ -60,12 +60,29 @@ export function Menu({ trigger, children, header, above = false, id, ...props }:
 		const onToggle = (event: Event) => {
 			const isOpen = (event as ToggleEvent).newState === 'open';
 			setOpen(isOpen);
-			// The first item takes the focus, so that the arrows move from there (as a menu button in WAI-ARIA).
-			if (isOpen) list.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
+			// The first item that can be chosen takes the focus, so that the arrows move from there (as a menu button in WAI-ARIA).
+			if (isOpen)
+				list.current
+					?.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')
+					?.focus();
 		};
 		element.addEventListener('toggle', onToggle);
 		return () => element.removeEventListener('toggle', onToggle);
 	}, []);
+
+	// Escape closes the menu only, not a sheet or dialog around it (useOverlay would close that one). On the document,
+	// since the focus can also be on the trigger.
+	useEffect(() => {
+		if (!open) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+			event.preventDefault();
+			event.stopPropagation();
+			popover.current?.hidePopover();
+		};
+		document.addEventListener('keydown', onKeyDown, true);
+		return () => document.removeEventListener('keydown', onKeyDown, true);
+	}, [open]);
 
 	return (
 		<>

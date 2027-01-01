@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { BottomSheet, type BottomSheetProps } from './BottomSheet';
 import { Button } from './Button';
+import { ConfirmDialog } from './ConfirmDialog';
+import { Menu, MenuItem } from './Menu';
 import { TextField } from './TextField';
 import { expectOnlyWebUi } from './noStyle.test-helper';
 
@@ -122,5 +124,67 @@ describe('BottomSheet', () => {
 	it('sets no style and no class outside web-ui', async () => {
 		await open();
 		expectOnlyWebUi(document.body);
+	});
+
+	it('stays open when a dialog or file input inside it is cancelled or closed', async () => {
+		const inner = vi.fn();
+		const onOpenChange = vi.fn();
+		render(
+			<BottomSheet title="Ark" isOpen onOpenChange={onOpenChange}>
+				<input type="file" aria-label="Fil" />
+				<ConfirmDialog
+					title="Radera?"
+					confirmLabel="Radera"
+					destructive
+					isOpen
+					onOpenChange={inner}
+					onConfirm={() => {}}
+				/>
+			</BottomSheet>
+		);
+		fireEvent(screen.getByLabelText('Fil'), new Event('cancel', { bubbles: true }));
+		const dialog = screen.getByRole('alertdialog');
+		fireEvent(dialog, new Event('cancel', { cancelable: true }));
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Avbryt' }), { key: 'Escape' });
+		expect(inner).not.toHaveBeenCalled();
+		fireEvent(dialog, new Event('close'));
+		expect(inner).toHaveBeenCalledExactlyOnceWith(false);
+		expect(onOpenChange).not.toHaveBeenCalled();
+	});
+
+	it('stays open when Escape closes a menu whose items are all disabled', async () => {
+		const user = userEvent.setup();
+		const onOpenChange = vi.fn();
+		render(
+			<BottomSheet title="Ark" isOpen onOpenChange={onOpenChange}>
+				<Menu aria-label="Meny" trigger={<button type="button">Mer</button>}>
+					<MenuItem isDisabled>Kopiera</MenuItem>
+				</Menu>
+			</BottomSheet>
+		);
+		const trigger = screen.getByRole('button', { name: 'Mer' });
+		await user.click(trigger);
+		await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+		expect(trigger).toHaveFocus();
+		await user.keyboard('{Escape}');
+		expect(document.querySelector('.kh-menu')).not.toHaveAttribute('data-popover-open');
+		expect(onOpenChange).not.toHaveBeenCalled();
+	});
+
+	it('stays open when Escape closes a menu inside it', async () => {
+		const user = userEvent.setup();
+		const onOpenChange = vi.fn();
+		render(
+			<BottomSheet title="Ark" isOpen onOpenChange={onOpenChange}>
+				<Menu aria-label="Meny" trigger={<button type="button">Mer</button>}>
+					<MenuItem>Kopiera</MenuItem>
+				</Menu>
+			</BottomSheet>
+		);
+		await user.click(screen.getByRole('button', { name: 'Mer' }));
+		await waitFor(() => expect(screen.getByRole('menuitem')).toHaveFocus());
+		await user.keyboard('{Escape}');
+		expect(document.querySelector('.kh-menu')).not.toHaveAttribute('data-popover-open');
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 });
